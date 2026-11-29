@@ -1,5 +1,38 @@
 # Islami App
 
+An Islamic companion app for Android built with Flutter: read the Holy Quran, listen to recitations, follow prayer times with adhan alerts, count tasbeeh, read hadith, listen to Quran radio, and find the Qibla direction.
+
+## Features
+
+- **Quran (المصحف):** browse all 114 surahs with instant Arabic search that handles spelling variants (e.g. يس / ياسين); read a surah with verse numbers and swipe horizontally to move between surahs; tap a verse number to see its tafsir and word meanings (needs internet).
+- **Recitation (تلاوة):** stream surah recitations from a reciter you choose (mp3quran.net API), playing one surah or running through them in order.
+- **Azkar & Tasbeeh (أذكار):** dhikr and dua list with a tap counter, reset and navigation between items, and the option to fetch more duas online.
+- **Prayer times (الصلاة):** prayer times calculated from your GPS location (Egyptian calculation method, Shafi madhab) with a default Cairo fallback when location is unavailable, per-prayer minute adjustments to match your local mosque, adhan and notification toggles, a test-adhan button, and scheduled prayer alerts through local notifications.
+- **More (المزيد):** hadith collection (bundled offline with online refresh), Qibla compass, live Quran radio, and settings for Arabic/English and light/dark/system theme, saved locally.
+
+## Tech stack
+
+Flutter / Dart, Provider (state management), easy_localization, shared_preferences, geolocator + adhan + flutter_compass (location, prayer times, Qibla), flutter_local_notifications + timezone + flutter_timezone (prayer alerts), audioplayers + just_audio (recitation and radio), http (online content).
+
+## Run it
+
+```bash
+flutter pub get
+flutter run
+```
+
+Requires the Flutter SDK (Dart ^3.11) and an Android device or emulator. The app uses location, notification and exact-alarm permissions for prayer times and alerts.
+
+## Screenshots
+
+| Mushaf | Surah reading | Recitation | Tasbeeh | Prayer times |
+| --- | --- | --- | --- | --- |
+| ![Mushaf surah list](screenshots/mushaf-list.jpg) | ![Reading Surah Al-Baqarah](screenshots/surah-reading.jpg) | ![Recitation player](screenshots/recitation.jpg) | ![Tasbeeh counter](screenshots/tasbeeh.jpg) | ![Prayer times](screenshots/prayer-times.jpg) |
+
+---
+
+# Islami App
+
 تطبيق إسلامي مبني بـ **Flutter** يهدف إلى تقديم تجربة بسيطة وشاملة للقرآن والأذكار والأحاديث ومواقيت الصلاة.
 
 ## أهم المميزات
