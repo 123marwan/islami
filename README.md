@@ -1,21 +1,76 @@
 # Islami App
 
-An Islamic mobile app built with Flutter and Dart. It has four tabs: Quran, Hadith, Radio and Sebha. It works in Arabic and English, with light and dark themes.
+تطبيق إسلامي مبني بـ **Flutter** يهدف إلى تقديم تجربة بسيطة وشاملة للقرآن والأذكار والأحاديث ومواقيت الصلاة.
 
-## Features
-- **Quran:** list of the 114 suras, tap a sura to read its verses (text files stored in the app)
-- **Hadith:** list of hadiths from a local JSON file, tap one to read the details
-- **Radio:** play Quran radio stations from a list, with next and previous buttons (online streams)
-- **Sebha:** tap to count; the beads rotate and the phrase changes after 33 taps (Subhan Allah, Alhamdulillah, Allahu Akbar)
-- **Settings:** switch language (Arabic / English) and theme (light / dark)
+## أهم المميزات
 
-## Tech
-Flutter, Dart, Provider (language and theme state), easy_localization, audioplayers, just_audio, google_fonts, flutter_native_splash
+### القرآن الكريم
+- عرض قائمة السور مع **بحث فوري** باسم السورة (يدعم تطبيع الكتابة العربية مثل: يس/ياسين).
+- إصلاح فتح السورة الصحيحة من القائمة (حل مشكلة index off-by-one) سواء في العرض العادي أو أثناء البحث.
+- قراءة السورة مع **تنقّل أفقي بين السور** (PageView).
+- عرض الآيات بترقيم واضح، والضغط على رقم الآية لعرض **تفسير الآية** و**معاني الكلمات** (عند توفر الاتصال بالمصادر).
 
-## How to run
-1. `flutter pub get`
-2. `flutter run`
-(Radio needs an internet connection.)
+### التلاوة الصوتية
+- تبويب لتشغيل تلاوة السور.
+- اختيار القارئ/الشيخ وتشغيل سورة محددة أو تشغيل متسلسل.
 
-## Screenshots
-(add 2-3 screenshots here)
+### الأذكار والسبحة
+- أذكار/أدعية متنوعة مع عداد وتصفير وتنقّل.
+- إمكانية تحديث/جلب أدعية إضافية من الإنترنت عند توفره.
+
+### مواقيت الصلاة والأذان
+- حساب مواقيت الصلاة حسب الموقع (GPS) مع بديل افتراضي عند تعذر الموقع.
+- استخدام طريقة الحساب المصرية مع عرض التوقيت المحلي.
+- **ضبط دقيق بالدقائق** لكل صلاة وحفظ الإعداد.
+- إعادة حساب المواقيت تلقائياً عند تغيّر اليوم.
+- جدولة تنبيهات/إشعارات مواقيت الصلاة باستخدام الإشعارات المحلية، مع دعم الصلاحيات المطلوبة للتنبيهات الدقيقة (Exact Alarms) وتحسينات للموثوقية.
+- زر تجربة صوت الأذان داخل التطبيق.
+
+> ملاحظة: موثوقية التنبيه عند إغلاق التطبيق تعتمد على إعدادات Android (الإشعارات، المنبّهات الدقيقة، واستثناء تحسين البطارية). تشغيل أذان صوتي كامل مخصص في الخلفية قد يحتاج إعدادات/موارد إضافية حسب الجهاز.
+
+### القبلة
+- شاشة اتجاه القبلة باستخدام الموقع والحساسات مع بديل/رسائل واضحة عند عدم توفر البوصلة.
+
+### الأحاديث
+- عرض الأحاديث مع دعم حقل الشرح/التفسير في نموذج العرض.
+- إمكانية تحديث/جلب أحاديث إضافية من الإنترنت (best effort).
+
+### الراديو
+- تشغيل إذاعة القرآن الكريم.
+- تحسين الاستمرارية عبر خدمة راديو Singleton لتقليل التوقف عند التنقل بين الشاشات، مع إعداد AudioContext مناسب.
+
+### الإعدادات
+- اختيار اللغة (العربية/الإنجليزية).
+- اختيار المظهر (فاتح/داكن/حسب النظام).
+- حفظ الإعدادات محلياً واسترجاعها بعد إعادة فتح التطبيق.
+
+## التقنيات والحزم المستخدمة
+- Flutter / Dart
+- Provider (إدارة الحالة)
+- easy_localization (الترجمة)
+- shared_preferences (حفظ الإعدادات)
+- geolocator / adhan / flutter_compass (الموقع، المواقيت، القبلة)
+- flutter_local_notifications / timezone / flutter_timezone (إشعارات المواقيت)
+- audioplayers / just_audio (الصوت والراديو/التلاوة)
+- http (جلب البيانات من الإنترنت عند الحاجة)
+
+## التشغيل
+
+```bash
+flutter pub get
+flutter run
+```
+
+للتشغيل على Android:
+```bash
+flutter run -d <device-id>
+```
+
+## أذونات Android المهمة
+- الموقع: لحساب مواقيت الصلاة واتجاه القبلة بدقة.
+- الإشعارات: لتنبيهات الصلاة.
+- المنبّهات الدقيقة/الاستيقاظ (حسب إصدار Android): لتحسين موثوقية التنبيهات في وقتها.
+
+## ملاحظات
+- بعض الميزات تعتمد على الاتصال بالإنترنت (التفسير/معاني الكلمات، جلب الأدعية/الأحاديث، بعض مصادر الصوت).
+- تم الحفاظ قدر الإمكان على الميزات العاملة الموجودة مسبقاً أثناء التطوير (مثل التلاوة والأذكار والتفسير عند الضغط على الآية).

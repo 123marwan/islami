@@ -1,3 +1,6 @@
+// إتاحة دعم jcenter لحزم مثل flutter_qiblah في Gradle 9 والتوجيه لـ mavenCentral تلقائياً
+fun org.gradle.api.artifacts.dsl.RepositoryHandler.jcenter() = mavenCentral()
+
 allprojects {
     repositories {
         google()

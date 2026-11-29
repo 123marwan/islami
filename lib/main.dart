@@ -1,25 +1,38 @@
-import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:islami/provider/provider.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import 'color/color.dart';
+import 'core/services/prayer_times_service.dart';
+import 'core/services/settings_service.dart';
+import 'home/hadithDetails.dart';
 import 'home/home.dart';
 import 'home/suraquran.dart';
-import 'home/hadithDetails.dart';
+import 'provider/provider.dart';
+import 'screens/story_reader_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
+  final settings = await SettingsService.create();
 
   runApp(
     EasyLocalization(
       supportedLocales: const [Locale('en'), Locale('ar')],
       path: 'assets/language',
-      fallbackLocale: const Locale('en'),
-
-      child: ChangeNotifierProvider(
-        create: (context) => LocaleProvider(),
-        child: const MyApp(),   // المشكلة كانت هنا
+      fallbackLocale: const Locale('ar'),
+      startLocale: Locale(settings.getLanguageCode()),
+      child: MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (context) => LocaleProvider(settings)),
+          ChangeNotifierProvider(
+            create: (context) => PrayerTimesService()
+              ..init(
+                adhanEnabled: settings.getAdhanEnabled(),
+                notificationsEnabled: settings.getNotificationsEnabled(),
+              )),
+        ],
+        child: const MyApp(),
       ),
     ),
   );
@@ -30,25 +43,20 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-    var localeProvider = Provider.of<LocaleProvider>(context);
+    final localeProvider = Provider.of<LocaleProvider>(context);
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-
       initialRoute: Homescreen.routename,
-
       routes: {
-        Homescreen.routename: (context) => Homescreen(),
+        Homescreen.routename: (context) => const Homescreen(),
         Suraquran.routeName: (context) => const Suraquran(),
         HadithDetails.routeName: (context) => const HadithDetails(),
+        StoryReaderScreen.routeName: (context) => const StoryReaderScreen(),
       },
-
-      localizationsDelegates: context.localizationDelegates,
+      locale: context.locale,
       supportedLocales: context.supportedLocales,
-
-      locale: localeProvider.currentLocale,
-
+      localizationsDelegates: context.localizationDelegates,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: localeProvider.themeMode,
