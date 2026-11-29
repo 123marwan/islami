@@ -8,7 +8,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.islami"
+    namespace = "dev.marwankhaled.islami"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -19,7 +19,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.islami"
+        applicationId = "dev.marwankhaled.islami"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
