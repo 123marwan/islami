@@ -1,5 +1,5 @@
 name: islami
-description: "A new Flutter project."
+description: "An Islamic companion app: read and listen to the Holy Quran, follow prayer times with adhan alerts, count tasbeeh, read hadith, listen to Quran radio, and find the Qibla direction."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
