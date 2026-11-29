@@ -238,7 +238,7 @@ class PrayerTab extends StatelessWidget {
                               GoogleFonts.cairo(fontWeight: FontWeight.bold),
                         ),
                         subtitle: Text(
-                          'تنبيه وصوت عند دخول وقت الصلاة (أثناء عمل التطبيق)',
+                          'صوت الأذان المباشر داخل التطبيق أثناء التصفح',
                           style: GoogleFonts.cairo(),
                         ),
                         value: settings.adhanEnabled,
@@ -249,12 +249,12 @@ class PrayerTab extends StatelessWidget {
                       ),
                       SwitchListTile(
                         title: Text(
-                          'الإشعارات',
+                          'الإشعارات والمنبه',
                           style:
                               GoogleFonts.cairo(fontWeight: FontWeight.bold),
                         ),
                         subtitle: Text(
-                          'جدولة تنبيهات الصلاة (تعمل حتى لو كان التطبيق مغلقاً وفق إعدادات النظام)',
+                          'جدولة تنبيهات وصوت الأذان الشريف كاملاً (تعمل حتى لو كان التطبيق مغلقاً تماماً)',
                           style: GoogleFonts.cairo(),
                         ),
                         value: settings.notificationsEnabled,
@@ -266,10 +266,34 @@ class PrayerTab extends StatelessWidget {
                       ListTile(
                         leading: const Icon(Icons.volume_up,
                             color: Color(0xffB7935F)),
-                        title: Text('تجربة صوت الأذان',
+                        title: Text('تجربة صوت الأذان (داخل التطبيق)',
                             style: GoogleFonts.cairo(
                                 fontWeight: FontWeight.w600)),
                         onTap: prayer.playTestAdhan,
+                      ),
+                      ListTile(
+                        leading: const Icon(Icons.alarm,
+                            color: Color(0xffB7935F)),
+                        title: Text('اختبار إشعار بعد دقيقة (حتى لو أقفلت التطبيق)',
+                            style: GoogleFonts.cairo(
+                                fontWeight: FontWeight.w600)),
+                        subtitle: Text('اضغط ثم اقفل التطبيق وانتظر دقيقة', style: GoogleFonts.cairo(fontSize: 12)),
+                        onTap: () async {
+                          final msg = await prayer.scheduleTestNotification();
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+                          }
+                        },
+                      ),
+                      ListTile(
+                        leading: const Icon(Icons.notifications_active, color: Color(0xffB7935F)),
+                        title: Text('عرض الإشعارات المجدولة', style: GoogleFonts.cairo(fontWeight: FontWeight.w600)),
+                        onTap: () async {
+                          final msg = await prayer.getScheduledNotificationsDebug();
+                          if (context.mounted) {
+                            showDialog(context: context, builder: (_) => AlertDialog(title: const Text('الإشعارات المجدولة'), content: SingleChildScrollView(child: Text(msg)), actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('حسناً'))]));
+                          }
+                        },
                       ),
                       const SizedBox(height: 8),
                       if (map.isNotEmpty) ...[

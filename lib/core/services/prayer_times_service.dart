@@ -272,6 +272,34 @@ class PrayerTimesService extends ChangeNotifier {
     await _playAdhanSound(isFajr: isFajr);
   }
 
+  Future<String> getScheduledNotificationsDebug() async {
+    try {
+      final pending = await NotificationService.instance.pendingPrayerNotifications();
+      if (pending.isEmpty) return 'لا توجد إشعارات صلاة مجدولة حالياً.';
+      return pending.map((p) => '#${p.id}: ${p.title} - ${p.body}').join('\n');
+    } catch (e) {
+      return 'تعذر قراءة الإشعارات المجدولة: $e';
+    }
+  }
+
+  Future<String> scheduleTestNotification() async {
+    try {
+      await NotificationService.instance.init();
+      final when = DateTime.now().add(const Duration(seconds: 60));
+      await NotificationService.instance.schedulePrayer(
+        id: 1099,
+        title: 'اختبار الأذان',
+        body: 'هذا إشعار اختبار للأذان - إذا سمعته فالجدولة تعمل',
+        whenLocal: when,
+      );
+      final hh = when.hour.toString().padLeft(2, '0');
+      final mm = when.minute.toString().padLeft(2, '0');
+      return 'تمت جدولة إشعار اختبار بعد دقيقة ($hh:$mm). اقفل التطبيق وانتظر.';
+    } catch (e) {
+      return 'فشل جدولة الإشعار: $e';
+    }
+  }
+
   /// إيقاف صوت الأذان الجاري
   Future<void> stopAdhan() async {
     await _adhanPlayer.stop();
