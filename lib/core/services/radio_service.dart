@@ -1,8 +1,9 @@
 import 'dart:convert';
 
-import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:just_audio/just_audio.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 
 class RadioService extends ChangeNotifier {
   RadioService._();
@@ -17,26 +18,20 @@ class RadioService extends ChangeNotifier {
 
   Future<void> ensureLoaded() async {
     if (_loaded) return;
-    await player.setAudioContext(
-      AudioContext(
-        android: const AudioContextAndroid(
-          isSpeakerphoneOn: false,
-          stayAwake: true,
-          contentType: AndroidContentType.music,
-          usageType: AndroidUsageType.media,
-          audioFocus: AndroidAudioFocus.gain,
-        ),
-        iOS: AudioContextIOS(
-          category: AVAudioSessionCategory.playback,
-        ),
-      ),
-    );
-    player.onPlayerStateChanged.listen((s) {
-      final playing = s == PlayerState.playing;
+    player.playerStateStream.listen((state) {
+      final playing = state.playing;
+      final loading = state.processingState == ProcessingState.loading ||
+          state.processingState == ProcessingState.buffering;
+      bool changed = false;
       if (isPlaying != playing) {
         isPlaying = playing;
-        notifyListeners();
+        changed = true;
       }
+      if (isLoading != loading) {
+        isLoading = loading;
+        changed = true;
+      }
+      if (changed) notifyListeners();
     });
     await loadRadios();
     _loaded = true;
@@ -62,10 +57,19 @@ class RadioService extends ChangeNotifier {
     try {
       isLoading = true;
       notifyListeners();
-      await player.stop();
-      await player.play(UrlSource(radios[currentIndex]['url']!));
+      final item = radios[currentIndex];
+      await player.setAudioSource(AudioSource.uri(
+        Uri.parse(item['url']!),
+        tag: MediaItem(
+          id: item['url']!,
+          album: 'إذاعة القرآن الكريم',
+          title: item['name'] ?? 'إذاعة القرآن الكريم',
+          artUri: Uri.parse('https://cdn-icons-png.flaticon.com/512/3655/3655583.png'),
+        ),
+      ));
+      await player.play();
       isLoading = false;
-      isPlaying = true;
+      isPlaying = player.playing;
       notifyListeners();
     } catch (_) {
       isLoading = false;
@@ -77,14 +81,21 @@ class RadioService extends ChangeNotifier {
   Future<void> stop() async {
     await player.stop();
     isPlaying = false;
+    isLoading = false;
     notifyListeners();
   }
 
   Future<void> toggle() async {
-    if (isPlaying) {
-      await stop();
+    if (player.playing) {
+      await player.pause();
+      isPlaying = false;
+      notifyListeners();
     } else {
-      await play();
+      if (player.audioSource == null) {
+        await play();
+      } else {
+        await player.play();
+      }
     }
   }
 
@@ -92,13 +103,13 @@ class RadioService extends ChangeNotifier {
     if (radios.isEmpty) return;
     currentIndex = (currentIndex + 1) % radios.length;
     notifyListeners();
-    if (isPlaying || isLoading) await play();
+    await play();
   }
 
   Future<void> previous() async {
     if (radios.isEmpty) return;
     currentIndex = (currentIndex - 1 + radios.length) % radios.length;
     notifyListeners();
-    if (isPlaying || isLoading) await play();
+    await play();
   }
 }

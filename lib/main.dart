@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 import 'package:provider/provider.dart';
 
 import 'color/color.dart';
@@ -14,6 +15,12 @@ import 'screens/story_reader_screen.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
+  await JustAudioBackground.init(
+    androidNotificationChannelId: 'com.islami.radio.channel.audio',
+    androidNotificationChannelName: 'إذاعة القرآن الكريم',
+    androidNotificationOngoing: true,
+    androidStopForegroundOnPause: true,
+  );
   final settings = await SettingsService.create();
 
   runApp(

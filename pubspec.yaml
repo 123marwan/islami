@@ -37,6 +37,7 @@ dependencies:
   flutter_native_splash: ^2.4.7
   google_fonts: ^8.0.2
   just_audio: ^0.10.5
+  just_audio_background: ^0.0.1-beta.14
   audioplayers: ^6.6.0
   easy_localization: ^3.0.8
   provider: ^6.1.5+1
